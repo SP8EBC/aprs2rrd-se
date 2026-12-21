@@ -903,7 +903,7 @@ void ProgramConfig::getWeatherlinkConfig(WeatherlinkClient_Config &_config) {
 
 	}
 }
-
+#ifdef BANNER_CONFIG
 void ProgramConfig::getBannerConfig(BannerCreatorConfig &bannerCreator)
 {
 	try {
@@ -947,7 +947,7 @@ void ProgramConfig::getBannerConfig(BannerCreatorConfig &bannerCreator)
 
 	}
 }
-
+#endif
 void ProgramConfig::getAprxLogParserConfig(AprxLogParserConfig & aprxLogConfig) {
 	libconfig::Setting &root = config.getRoot();
 	try {
@@ -1052,7 +1052,9 @@ void ProgramConfig::printConfigInPl(
 											SlewRateLimiter & limiter,
 											Locale & locale,
 											WeatherlinkClient_Config &_config,
+#ifdef BANNER_CONFIG
 											BannerCreatorConfig &bannerCreator,
+#endif
 											Thingspeak_Config &thingspeak
 									) {
 		if (mysqlDb.enable) {
@@ -1184,9 +1186,11 @@ void ProgramConfig::printConfigInPl(
 			cout << "--- Kilometry na godzinę przy prędkości wiatru" << endl;
 		}
 		cout << endl;
+#ifdef BANNER_CONFIG
 		cout << "--------KONFIGURACJA BANERA-----" << endl;
 		cout << "-- Plik wyjściowy: " << bannerCreator.outputFile << endl;
 		cout << endl;
+#endif
 		cout << "--------KONFIGURACJA WYKRESÓW-----" << endl;
 		cout << "--- Ilość wykresów do wygenerowania: " << dataPresence.vPNGFiles.size() << endl;
 		for (unsigned ii = 0; ii < dataPresence.vPNGFiles.size(); ii++) {

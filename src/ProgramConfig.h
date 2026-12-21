@@ -82,7 +82,9 @@ public:
 	void getLocaleStaticString(Locale& l);
 	void getZywiecMeteoConfig(ZywiecMeteoConfig & z);
 	void getWeatherlinkConfig(WeatherlinkClient_Config & _config);
+#ifdef BANNER_CREATOR
 	void getBannerConfig(BannerCreatorConfig & bannerCreator);
+#endif
 	void getAprxLogParserConfig(AprxLogParserConfig & aprxLogConfig);
 	bool getDateTimeLocale(char * localeString, basic_string<char>::size_type ln);
 	void getThingspeakConfig(Thingspeak_Config & config);
@@ -127,7 +129,9 @@ public:
 									SlewRateLimiter & limiter,
 									Locale & locale,
 									WeatherlinkClient_Config &_config,
+#ifdef BANNER_CONFIG
 									BannerCreatorConfig &bannerCreator,
+#endif
 									Thingspeak_Config &thingspeak);
 
 
