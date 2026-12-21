@@ -218,7 +218,9 @@ int main(int argc, char **argv){
 		programConfig.getZywiecMeteoConfig(zywiecMeteoConfig);
 		programConfig.getDateTimeLocale(datetimeLocale, 16);
 		programConfig.getWeatherlinkConfig(weatherlinkClient.config);
+#ifdef BANNER_CONFIG
 		programConfig.getBannerConfig(bannerCreatorConfig);
+#endif
 		programConfig.getAprxLogParserConfig(aprxLogParserConfig);
 		programConfig.getThingspeakConfig(thingspeakConfig);
 
@@ -275,7 +277,9 @@ int main(int argc, char **argv){
 			limiter,
 			locale,
 			weatherlinkClient.config,
+#ifdef BANNER_CONFIG
 			bannerCreatorConfig, 
+#endif
 			thingspeakConfig);
 
 	cout << "--- main:277 - exitOnException: " << exitOnException << endl;
