@@ -124,8 +124,6 @@ int main(int argc, char **argv){
 	PressureCalculator pressureCalculator;
 	Locale locale;
 	WeatherlinkClient weatherlinkClient;
-	BannerCreatorConfig bannerCreatorConfig;
-	std::unique_ptr<BannerCreator> bannerCreator; // = std::make_unique<BannerCreator>(bannerCreatorConfig);
 	Thingspeak_Config thingspeakConfig;
 	std::unique_ptr<Thingspeak> thingspeak;
 
@@ -219,7 +217,6 @@ int main(int argc, char **argv){
 		programConfig.getZywiecMeteoConfig(zywiecMeteoConfig);
 		programConfig.getDateTimeLocale(datetimeLocale, 16);
 		programConfig.getWeatherlinkConfig(weatherlinkClient.config);
-		programConfig.getBannerConfig(bannerCreatorConfig);
 		programConfig.getAprxLogParserConfig(aprxLogParserConfig);
 		programConfig.getThingspeakConfig(thingspeakConfig);
 
@@ -274,7 +271,6 @@ int main(int argc, char **argv){
 			limiter,
 			locale,
 			weatherlinkClient.config,
-			bannerCreatorConfig, 
 			thingspeakConfig);
 
 	cout << "--- main:277 - float epsilon: " << std::numeric_limits<float>::epsilon() << endl;
@@ -662,17 +658,6 @@ int main(int argc, char **argv){
 
 						// generating the website
 						dataPresence.GenerateWebiste(wxTarget, wxSecondarySrcForPage, locale, datetimeLocale, telemetry);
-					}
-
-					if (bannerCreatorConfig.enable) {
-						// reinitialize banner generator
-						bannerCreator = std::make_unique<BannerCreator>(bannerCreatorConfig);
-
-						// generate banner
-						bannerCreator->createBanner(wxTarget);
-
-						// save banner on disk
-						bannerCreator->saveToDisk(bannerCreatorConfig.outputFile);
 					}
 
 					// storing values for slew rate corrections

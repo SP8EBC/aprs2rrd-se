@@ -27,7 +27,6 @@
 #include "Locale.h"
 #include "ZywiecMeteoConfig.h"
 #include "WeatherlinkClient.h"
-#include "BannerCreatorConfig.h"
 #include "AprxLogParserConfig.h"
 #include "Thingspeak.h"
 
@@ -82,7 +81,6 @@ public:
 	void getLocaleStaticString(Locale& l);
 	void getZywiecMeteoConfig(ZywiecMeteoConfig & z);
 	void getWeatherlinkConfig(WeatherlinkClient_Config & _config);
-	void getBannerConfig(BannerCreatorConfig & bannerCreator);
 	void getAprxLogParserConfig(AprxLogParserConfig & aprxLogConfig);
 	bool getDateTimeLocale(char * localeString, basic_string<char>::size_type ln);
 	void getThingspeakConfig(Thingspeak_Config & config);
@@ -127,7 +125,6 @@ public:
 									SlewRateLimiter & limiter,
 									Locale & locale,
 									WeatherlinkClient_Config &_config,
-									BannerCreatorConfig &bannerCreator,
 									Thingspeak_Config &thingspeak);
 
 

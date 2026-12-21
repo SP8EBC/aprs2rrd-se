@@ -889,49 +889,6 @@ void ProgramConfig::getWeatherlinkConfig(WeatherlinkClient_Config &_config) {
 	}
 }
 
-void ProgramConfig::getBannerConfig(BannerCreatorConfig &bannerCreator)
-{
-	try {
-		libconfig::Setting &root = config.getRoot();
-		libconfig::Setting &banner = root["BannerCreator"];
-
-		banner.lookupValue("Enable", bannerCreator.enable);
-		banner.lookupValue("AssetsDirectory", bannerCreator.assetsBasePath);
-		banner.lookupValue("OutputFile", bannerCreator.outputFile);
-		banner.lookupValue("TransparentBackground", bannerCreator.transparent);
-		banner.lookupValue("BlackOrWhiteBackground", bannerCreator.blackOrWhiteBackground);
-		banner.lookupValue("DrawRunway", bannerCreator.drawRunway);
-		banner.lookupValue("RunwayDirection", bannerCreator.runwayDirection);
-
-		boost::filesystem::path _windrose(bannerCreator.assetsBasePath + "windrose.png");
-		boost::filesystem::path _arrow(bannerCreator.assetsBasePath + "arrow.png");
-
-		if (boost::filesystem::exists(_windrose)) {
-			if (boost::filesystem::exists(_arrow)) {
-				;
-			}
-			else {
-				std::cout << "--- ProgramConfig::getBannerConfig:882 - Cannot open asset file with arrow" << std::endl;
-				bannerCreator.enable = false;
-			}
-		} 
-		else {
-			std::cout << "--- ProgramConfig::getBannerConfig:887 - Cannot open asset file with windrose" << std::endl;
-			bannerCreator.enable = false;
-		}
-	}
-	catch (libconfig::SettingNotFoundException &ex) {
-		bannerCreator.outputFile = "";
-		bannerCreator.enable = false;
-		std::cout << "--- ProgramConfig::getBannerConfig:894 - Configuration didn't found" << std::endl;
-	}
-	catch (libconfig::ParseException &ex) {
-		bannerCreator.outputFile = "";
-		bannerCreator.enable = false;
-		std::cout << "--- ProgramConfig::getBannerConfig:899 - Error during reading configuration!" << std::endl;
-
-	}
-}
 
 void ProgramConfig::getAprxLogParserConfig(AprxLogParserConfig & aprxLogConfig) {
 	libconfig::Setting &root = config.getRoot();
@@ -1037,7 +994,6 @@ void ProgramConfig::printConfigInPl(
 											SlewRateLimiter & limiter,
 											Locale & locale,
 											WeatherlinkClient_Config &_config,
-											BannerCreatorConfig &bannerCreator,
 											Thingspeak_Config &thingspeak
 									) {
 		if (mysqlDb.enable) {
@@ -1168,9 +1124,6 @@ void ProgramConfig::printConfigInPl(
 
         	}
         }
-		cout << endl;
-		cout << "--------KONFIGURACJA BANERA-----" << endl;
-		cout << "-- Plik wyjściowy: " << bannerCreator.outputFile << endl;
 		cout << endl;
 		cout << "--------KONFIGURACJA WYKRESÓW-----" << endl;
 		cout << "--- Ilość wykresów do wygenerowania: " << dataPresence.vPNGFiles.size() << endl;
