@@ -32,8 +32,6 @@
 #include "ZywiecMeteo.h"
 #include "ZywiecMeteoConfig.h"
 #include "WeatherlinkClient.h"
-#include "BannerCreator.h"
-#include "BannerCreatorConfig.h"
 #include "Thingspeak.h"
 
 #include "ConnectionTimeoutEx.h"
