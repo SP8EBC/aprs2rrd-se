@@ -71,7 +71,7 @@ main-build: APRS2RRD
 APRS2RRD: $(OBJS) $(USER_OBJS) makefile $(OPTIONAL_TOOL_DEPS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: GCC C++ Linker'
-	g++ -L/lib -L/usr/lib -L/lib/x86_64-linux-gnu -L/lib/i386-linux-gnu -o "APRS2RRD" $(OBJS) $(USER_OBJS) $(LIBS) -lmysqlpp -lxerces-c-3.2 -lmysqlclient -lconfig -lconfig++ -lfmt -lcurl -lpthread -lboost_filesystem -lboost_regex -lboost_thread -lboost_system -lboost_unit_test_framework -lboost_date_time -lGraphicsMagick++ -lGraphicsMagick -lGraphicsMagickWand
+	g++ -L/lib -L/usr/lib -L/lib/x86_64-linux-gnu -L/lib/i386-linux-gnu -o "APRS2RRD" $(OBJS) $(USER_OBJS) $(LIBS) -lmysqlpp -lxerces-c-3.2 -lmysqlclient -lconfig -lconfig++ -lfmt -lcurl -lpthread -lboost_filesystem -lboost_regex -lboost_thread -lboost_system -lboost_unit_test_framework -lboost_date_time
 	@echo 'Finished building target: $@'
 	@echo ' '
 
