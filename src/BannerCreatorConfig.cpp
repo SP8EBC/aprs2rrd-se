@@ -5,6 +5,8 @@
  *      Author: mateusz
  */
 
+#ifdef BANNER_CREATOR
+
 #include "BannerCreatorConfig.h"
 
 BannerCreatorConfig::BannerCreatorConfig() : x(890), y (890),
@@ -23,3 +25,4 @@ BannerCreatorConfig::~BannerCreatorConfig() {
 	// TODO Auto-generated destructor stub
 }
 
+#endif

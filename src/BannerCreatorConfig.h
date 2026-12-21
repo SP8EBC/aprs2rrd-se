@@ -8,6 +8,8 @@
 #ifndef BANNERCREATORCONFIG_H_
 #define BANNERCREATORCONFIG_H_
 
+#ifdef BANNER_CREATOR
+
 #include <string>
 
 class BannerCreatorConfig {
@@ -49,5 +51,7 @@ public:
 	BannerCreatorConfig();
 	virtual ~BannerCreatorConfig();
 };
+
+#endif
 
 #endif /* BANNERCREATORCONFIG_H_ */

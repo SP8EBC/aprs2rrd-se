@@ -8,6 +8,8 @@
 #ifndef BANNERCREATOR_H_
 #define BANNERCREATOR_H_
 
+#ifdef BANNER_CREATOR
+
 #include "BannerCreatorConfig.h"
 #include "AprsWXData.h"
 
@@ -78,5 +80,7 @@ public:
 	BannerCreator(BannerCreatorConfig & config);
 	virtual ~BannerCreator();
 };
+
+#endif
 
 #endif /* BANNERCREATOR_H_ */

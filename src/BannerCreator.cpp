@@ -5,6 +5,8 @@
  *      Author: mateusz
  */
 
+#ifdef BANNER_CREATOR
+
 #include <boost/date_time/local_time/local_time.hpp>
 #include <boost/filesystem/operations.hpp> // includes boost/filesystem/path.hpp
 #include "BannerCreator.h"
@@ -144,3 +146,4 @@ BannerCreator::BannerCreator(BannerCreatorConfig &config):
 BannerCreator::~BannerCreator() {
 }
 
+#endif
