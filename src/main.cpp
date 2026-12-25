@@ -345,15 +345,43 @@ int main(int argc, char **argv){
 
 		// check if APRS-IS tcp connection is enabled
 		if (aprsConfig.enable) {
-
+			int timeoutCounter = 0;
 			// initializing connection
 			asioThread->connect();
 
-			// a timeout handling shall be included here. Now it is only waiting
-			while (!asioThread->isConnected()) { sleep(1);};
-
-			// here the connection shall be full OK
+			// will be zeroed later in case of error
 			isConnectionAlive = true;
+
+			// wait for a connection
+			while (true) {
+				const boost::system::error_code ec = asioThread->isConnected();
+
+				// increment counter
+				timeoutCounter++;
+
+				if (!ec) {
+					break;	// connected successfully
+				}
+				else if (ec == boost::asio::error::already_started) {
+					sleep(1); // still connecting
+				}
+				else if ((ec == boost::asio::error::timed_out) ||
+						(ec == boost::asio::error::host_unreachable) ||
+						(ec == boost::asio::error::network_unreachable)) {
+					std::cout << "--- main:371 - Connecting to APRS-IS server failed due to network error!" << std::endl;
+					isConnectionAlive = false;
+					break;
+				}
+				else {
+					std::cout << "--- main:376 - Catastrophic error connecting to an APRS-IS server" << std::endl;
+					throw std::runtime_error(ec.message());	// catastrophic error. abort the program
+				}
+
+				//  check if connecting takes too long
+				if (timeoutCounter > 10) {
+					throw std::runtime_error("Connecting to APRS-IS server takes too long!!");
+				}
+			};
 		}
 		else {
 			// if aprs-is is not enabled set the flag to true to proceed further
@@ -380,7 +408,7 @@ int main(int argc, char **argv){
 
 			//  check if any packets have been found
 			if (unfilteredPackets.size() == 0) {
-				std::cout << "--- main:377 - No weather packets have been found in rf-log" << std::endl;
+				std::cout << "--- main:411 - No weather packets have been found in rf-log" << std::endl;
 				// no sense in continuing execution
 				isConnectionAlive = false;
 			}
@@ -390,7 +418,7 @@ int main(int argc, char **argv){
 			}
 
 			if (wxDataFromAprx.size() == 0) {
-				std::cout << "--- main:387 - No weather packets from rf-log left after filtering" << std::endl;
+				std::cout << "--- main:421 - No weather packets from rf-log left after filtering" << std::endl;
 				// no sense in continuing execution
 				isConnectionAlive = false;			
 			}
@@ -409,7 +437,7 @@ int main(int argc, char **argv){
 			try {
 				if (aprsConfig.enable || serialConfig.enable) {
 					if (asioThread->getHasPacketAlready()) {
-						cout << "--- main:406 - packet has been received from APRS-IS before a call for waiting" << std::endl;
+						cout << "--- main:440 - packet has been received from APRS-IS before a call for waiting" << std::endl;
 					}
 					else {
 						// waiting for new data
@@ -451,7 +479,7 @@ int main(int argc, char **argv){
 							mysqlDb.InsertTelmetry(telemetry, programConfig.getStationName());
 						}
 						catch (std::exception &e) {
-							cout << "--- main:448 - cannot put telemetry to db - std::exception " << e.what() << std::endl;
+							cout << "--- main:482 - cannot put telemetry to db - std::exception " << e.what() << std::endl;
 						}
 
 						// wait for another packet if not WX data has been received. Protect against
@@ -486,7 +514,7 @@ int main(int argc, char **argv){
 
 						zywiecMeteo->parseJson(response, wxZywiec);
 
-						std::cout << "--- main:483 - Parsing data from Zywiec county meteo system API" << std::endl;
+						std::cout << "--- main:517 - Parsing data from Zywiec county meteo system API" << std::endl;
 
 						wxZywiec.PrintData();
 					}
@@ -499,7 +527,7 @@ int main(int argc, char **argv){
 
 						holfuyClient->getWxData(wxHolfuy);
 
-						std::cout << "--- main:496 - Printing data downloaded & parsed from Holfuy API. Ignore 'use' flags" << std::endl;
+						std::cout << "--- main:530 - Printing data downloaded & parsed from Holfuy API. Ignore 'use' flags" << std::endl;
 
 						wxHolfuy.PrintData();
 					}
@@ -581,7 +609,7 @@ int main(int argc, char **argv){
 
 					if (!wxTarget.valid) {
 						if (batchMode) {
-							std::cout << "-- main:578 - No valid data have been received from configured sources!!" << std::endl;
+							std::cout << "-- main:612 - No valid data have been received from configured sources!!" << std::endl;
 
 							throw std::exception();
 						}
@@ -606,7 +634,7 @@ int main(int argc, char **argv){
 					// exit immediately witout performing any changes
 
 					// printing target data
-					std::cout << "--- main:603 - Printing target WX data which will be used for further processing." << std::endl;
+					std::cout << "--- main:637 - Printing target WX data which will be used for further processing." << std::endl;
 					wxTarget.PrintData();
 
 					// limiting slew rates for measurements
@@ -702,13 +730,13 @@ int main(int argc, char **argv){
 					}
 
 					if (Debug) {
-						cout << "--- main.cpp:699 - Processing done. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;	
+						cout << "--- main.cpp:733 - Processing done. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
 					}
 
 				}
 				else {
 					if (Debug) {
-						cout << "--- main.cpp:705 - This not valid APRS packet. " << std::endl;	
+						cout << "--- main.cpp:739 - This not valid APRS packet. " << std::endl;
 					}
 
 					// restart receiving
@@ -723,11 +751,11 @@ int main(int argc, char **argv){
 			catch (ConnectionTimeoutEx &e) {
 				// if connection is timed out break internal loop to allow reconnecting
 				isConnectionAlive = false;
-				cout << "--- main:720 - ConnectionTimeoutEx thrown at: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
+				cout << "--- main:754 - ConnectionTimeoutEx thrown at: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
 				break;
 			}
 			catch (std::exception &e) {
-				cout << "--- main:724 - std::exception " << e.what() << std::endl;
+				cout << "--- main:758 - std::exception " << e.what() << std::endl;
 
 				if (exitOnException) {
 					std::cout << "--- Exiting application";
@@ -737,7 +765,7 @@ int main(int argc, char **argv){
 				}
 			}
 			catch (...) {
-				cout << "--- main:734 - Unknown exception thrown during processing!" << std::endl;
+				cout << "--- main:768 - Unknown exception thrown during processing!" << std::endl;
 
 				if (exitOnException) {
 					std::cout << "--- Exiting application";
@@ -753,7 +781,7 @@ int main(int argc, char **argv){
 			break;
 		}
 
-		std::cout << "--- main:750 - Connection to APRS server died. Reconnecting.." << std::endl;
+		std::cout << "--- main:784 - Connection to the APRS server died. Reconnecting.." << std::endl;
 
 	} while (mainLoopExit);		// end of main loop
 

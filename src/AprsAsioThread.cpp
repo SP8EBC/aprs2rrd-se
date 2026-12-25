@@ -42,12 +42,8 @@ AprsAsioThread::AprsAsioThread(AprsThreadConfig & config, uint8_t timeoutInSecon
 	}
 
 	sprintf(buffer, "user %s pass %d vers %s %s filter b/%s \r\n", config.Call.c_str(), config.Passwd, SW_NAME, SW_VER, call.c_str());
-//    else
-//		sprintf(buffer, "user %s pass %d vers %s %s filter p/%s-%d \r\n", config.Call.c_str(), config.Passwd, SW_NAME, SW_VER, config.StationCall.c_str(), config.StationSSID);
 
 	this->loginString = std::string(buffer);
-
-	this->connected = false;
 
 	this->DebugOutput = false;
 
@@ -79,12 +75,15 @@ void AprsAsioThread::connect() {
 		this->resolverIterator = resolver.resolve(q);
 	}
 	catch (std::runtime_error &e) {
-		std::cout << "--- AprsAsioThread::connect:80 - " << e.what() << std::endl;
+		std::cout << "--- AprsAsioThread::connect:82 - " << e.what() << std::endl;
+		this->connected = boost::asio::error::host_unreachable;	// default value would mean success
 		return;
 	}
 
 	// resolver returns an iterator, because the DNS server could return more than one A record
 	boost::asio::ip::tcp::endpoint endpoint = *this->resolverIterator;
+
+	this->connected = boost::asio::error::already_started;
 
 	// connecting
 	this->tsocket->async_connect(endpoint, boost::bind(&AprsAsioThread::connectedCallback, this, _1));
@@ -98,20 +97,18 @@ void AprsAsioThread::connect() {
 
 void AprsAsioThread::connectedCallback(const boost::system::error_code& ec) {
 
+	const int value = ec.value();
+
+	this->connected = ec;
+
 	if (ec) {
-		std::cout << ec.message() << std::endl;
-		return;
+		std::cout << "--- AprsAsioThread::connectedCallback:108 - error_code: " << std::dec << value << std::endl;
 	}
 	else {
-		std::cout << "--- AprsAsioThread::connectedCallback:104 - loginString = " << this->loginString << std::endl;
+		std::cout << "--- AprsAsioThread::connectedCallback:111 - loginString = " << this->loginString << std::endl;
 
 		this->tsocket->async_send(boost::asio::buffer(this->loginString), &AprsAsioThread::writeCallback);
-		this->connected = true;
 	}
-
-
-
-	return;
 }
 
 void AprsAsioThread::writeCallback(const boost::system::error_code& ec,
@@ -126,7 +123,7 @@ void AprsAsioThread::receive(bool wait) {
 		return;
 
 	if (DebugOutput) {
-			std::cout << "--- AprsAsioThread::receive:128 - receiving started. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
+			std::cout << "--- AprsAsioThread::receive:129 - receiving started. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
 	}
 
 	this->hasPacketAlready = false;
@@ -182,7 +179,7 @@ void AprsAsioThread::newLineCallback(const boost::system::error_code& ec) {
 		} while (begin != end);	// until we reach the end of the streambuf
 
 		if (this->DebugOutput)
-			std::cout << "--- AprsAsioThread::newLineCallback:182 - rx done. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
+			std::cout << "--- AprsAsioThread::newLineCallback:185 - rx done. Current universal time: " << boost::posix_time::to_simple_string(boost::posix_time::microsec_clock::universal_time()) << std::endl;
 
 		this->outputPacketMutex.lock();
 
@@ -211,7 +208,6 @@ void AprsAsioThread::newLineCallback(const boost::system::error_code& ec) {
 
 		this->syncCondition->notify_all();
 
-//		this->mutexRxSync.unlock();
 		return;
 	}
 }
@@ -222,10 +218,11 @@ void AprsAsioThread::disconnect() {
 	//this->ioservice.stop();
 }
 
-bool AprsAsioThread::isConnected() {
+boost::system::error_code AprsAsioThread::isConnected() {
 
-	if (!this->conf.enable)
-		return true;
+	if (!this->conf.enable) {
+		return boost::system::error_code();	// default constructed means success
+	}
 
 	return connected;
 }
@@ -246,10 +243,6 @@ bool AprsAsioThread::isPacketValid() {
 }
 
 AprsAsioThread::~AprsAsioThread() {
-	std::cout << "--- AprsAsioThread:244 -  destructor";
-
-//	this->tsocket.shutdown(boost::asio::ip::tcp::socket::shutdown_both);
-	//this->tsocket.close();
-	//this->ioservice.stop();
+	std::cout << "--- AprsAsioThread:249 -  destructor";
 }
 

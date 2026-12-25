@@ -69,7 +69,7 @@ class AprsAsioThread {
     // flag which will confirm that data stored inside 'outputPacket' are valid
     bool outputPacketValid;
 
-    bool connected;
+    boost::system::error_code connected;
 
 	bool hasPacketAlready;
 
@@ -91,7 +91,7 @@ public:
 	void receive(bool wait);
 	void disconnect();
 
-	bool isConnected();
+	boost::system::error_code  isConnected();
 
 	AprsPacket getPacket();
 	bool isPacketValid();
